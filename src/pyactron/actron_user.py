@@ -58,9 +58,13 @@ class ActronUser:
     @classmethod
     def from_dict(cls, data: dict) -> "ActronUser":
         """Create from dictionary."""
-        # Convert ISO format strings back to datetime objects
-        if data.get("last_updated"):
+        _LOGGER.info(data)
+        # work on a copy — don't mutate the caller's dict
+        # (e.g. the config entry's stored data)
+        data = dict(data)
+        # Convert ISO format strings back to datetime objects (skip if already converted)
+        if isinstance(data.get("last_updated"), str):
             data["last_updated"] = datetime.fromisoformat(data["last_updated"])
-        if data.get("created_at"):
+        if isinstance(data.get("created_at"), str):
             data["created_at"] = datetime.fromisoformat(data["created_at"])
         return cls(**data)
